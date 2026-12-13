@@ -1,0 +1,13 @@
+{
+  "name": "altp-vietnam-2026",
+  "version": "1.0.0",
+  "description": "Ai là triệu phú – Việt Nam 2026: Trải nghiệm ghế nóng truyền hình với MC AI hội thoại hai chiều, giọng nói Gemini TTS và bộ âm thanh chương trình.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

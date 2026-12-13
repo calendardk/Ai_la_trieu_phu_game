@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ai là triệu phú – Việt Nam 2026</title>
+  <link rel="stylesheet" href="/css/broadcast.css">
+</head>
+<body>
+  <div id="viewportShell" class="viewport-shell">
+    <!-- Khung phát sóng 16:9 chuẩn truyền hình -->
+    <div id="broadcastFrame" class="broadcast-frame camera-wide">
+      <!-- Sân khấu 2D chất lượng cao bằng Canvas (sàn phản chiếu, vòm đèn đỏ, tia sáng xanh/tím, logo 2026) -->
+      <canvas id="stageCanvas" class="stage-canvas" width="1600" height="900"></canvas>
+
+      <!-- Lớp nhân vật & ghế nóng sân khấu -->
+      <div id="stageActors" class="stage-actors">
+        <!-- Ghế nóng MC (Trái) -->
+        <div id="hostSeat" class="seat-card seat-host">
+          <div class="avatar-ring" id="hostAvatarRing">
+            <svg viewBox="0 0 120 120" class="avatar-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="hostBg" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#2b4c8c"/>
+                  <stop offset="100%" stop-color="#0b1530"/>
+                </radialGradient>
+                <linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e2a4a"/>
+                  <stop offset="100%" stop-color="#0a1020"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="56" fill="url(#hostBg)"/>
+              <!-- Vai áo vest MC -->
+              <path d="M16 114 C20 82, 40 76, 60 76 C80 76, 100 82, 104 114 Z" fill="url(#suitGrad)"/>
+              <polygon points="52,78 60,98 68,78" fill="#eef4ff"/>
+              <polygon points="58,82 62,82 63,104 60,108 57,104" fill="#c9933b"/>
+              <!-- Đầu & khuôn mặt cách điệu -->
+              <circle cx="60" cy="48" r="21" fill="#e9c4a6"/>
+              <path d="M39 45 C40 26, 80 24, 81 45 C75 34, 46 34, 39 45 Z" fill="#232838"/>
+              <circle cx="52" cy="48" r="2.2" fill="#182032"/>
+              <circle cx="68" cy="48" r="2.2" fill="#182032"/>
+              <path d="M53 57 Q60 62 67 57" stroke="#7d4c36" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <!-- Micro cài áo -->
+              <circle cx="48" cy="92" r="2.5" fill="#9bd3ff"/>
+            </svg>
+            <div class="voice-bars" id="hostVoiceBars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="seat-plate">
+            <span class="seat-role">MC TRƯỜNG QUAY</span>
+            <span class="seat-sub">Ghế Dẫn Chương Trình</span>
+          </div>
+        </div>
+
+        <!-- Ghế nóng Người chơi duy nhất (Phải) -->
+        <div id="playerSeat" class="seat-card seat-player">
+          <div class="avatar-ring" id="playerAvatarRing">
+            <svg viewBox="0 0 120 120" class="avatar-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="playerBg" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#365e9e"/>
+                  <stop offset="100%" stop-color="#0b1530"/>
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="56" fill="url(#playerBg)"/>
+              <path d="M18 114 C22 83, 42 77, 60 77 C78 77, 98 83, 102 114 Z" fill="#1b3a6b"/>
+              <path d="M49 78 L60 94 L71 78" fill="#dbe9ff"/>
+              <circle cx="60" cy="48" r="21" fill="#f0ccb0"/>
+              <path d="M39 46 C40 25, 80 25, 81 46 C74 35, 47 35, 39 46 Z" fill="#1f2433"/>
+              <circle cx="52" cy="48" r="2.2" fill="#182032"/>
+              <circle cx="68" cy="48" r="2.2" fill="#182032"/>
+              <path d="M54 57 Q60 61 66 57" stroke="#85503a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="voice-bars" id="playerVoiceBars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="seat-plate">
+            <span class="seat-role" id="playerSeatName">NGƯỜI CHƠI</span>
+            <span class="seat-sub">Ghế Nóng · 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh tiện ích gọn gàng phía trên cùng -->
+      <header class="broadcast-topbar">
+        <div class="topbar-left">
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span>AI LÀ TRIỆU PHÚ 2026</span>
+          </div>
+          <div id="statusPill" class="status-pill">Sẵn sàng lên sóng</div>
+          <div id="aiEnginePill" class="ai-pill" title="Trạng thái kết nối Gemini">Khởi tạo...</div>
+        </div>
+        <div class="topbar-right">
+          <button id="btnToggleLadder" class="util-btn" type="button" title="Bật/tắt bảng thang tiền 2026">
+            <span>Thang tiền</span>
+          </button>
+          <button id="btnOpenTranscript" class="util-btn" type="button" title="Xem nhật ký hội thoại trong ván">
+            <span>Hội thoại</span>
+          </button>
+          <button id="btnEditProfile" class="util-btn hidden" type="button" title="Cập nhật hồ sơ người chơi">
+            <span>Hồ sơ</span>
+          </button>
+          <button id="btnOpenSettings" class="util-btn" type="button" title="Âm thanh, giọng đọc Gemini & cài đặt">
+            <span>Âm thanh &amp; AI</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bảng Thang tiền 2026 & 4 Biểu tượng Quyền trợ giúp (Bên phải, ẩn/hiện mượt mà) -->
+      <aside id="ladderPanel" class="ladder-panel">
+        <div class="lifelines-row" aria-label="Các quyền trợ giúp">
+          <!-- 1. 50:50 -->
+          <button id="btnLife5050" class="lifeline-oval" data-lifeline="fiftyFifty" type="button" title="50:50 — Loại bỏ hai phương án sai">
+            <span class="life-icon life-text-5050">50:50</span>
+            <span class="life-cross" aria-hidden="true"></span>
+          </button>
+          <!-- 2. Gọi điện thoại cho người thân -->
+          <button id="btnLifePAF" class="lifeline-oval" data-lifeline="phoneAFriend" type="button" title="Gọi điện thoại cho người thân (30 giây)">
+            <svg class="life-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span class="life-cross" aria-hidden="true"></span>
+          </button>
+          <!-- 3. Hỏi ý kiến bạn đồng hành (+người) -->
+          <button id="btnLifeCompanion" class="lifeline-oval" data-lifeline="companion" type="button" title="Hỏi ý kiến bạn đồng hành">
+            <svg class="life-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="16" y1="11" x2="22" y2="11"/>
+            </svg>
+            <span class="life-cross" aria-hidden="true"></span>
+          </button>
+          <!-- 4. Hỏi ý kiến hai nhà thông thái (mũ học thuật — mở sau câu 5) -->
+          <button id="btnLifeWise" class="lifeline-oval locked" data-lifeline="wiseExperts" type="button" title="Hỏi ý kiến hai nhà thông thái (Mở khóa sau câu hỏi số 5)">
+            <svg class="life-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+              <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            </svg>
+            <span class="life-lock" title="Mở khóa sau khi đúng câu 5" aria-hidden="true">🔒</span>
+            <span class="life-cross" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <ol id="prizeLadderList" class="prize-ladder-list" aria-label="Thang tiền thưởng 2026"></ol>
+      </aside>
+
+      <!-- Dải phụ đề MC tách biệt, không che khu vực câu hỏi -->
+      <section id="subtitleBar" class="subtitle-bar hidden" aria-live="polite">
+        <div class="subtitle-meta">
+          <span id="subtitleSpeaker" class="subtitle-speaker">MC TRƯỜNG QUAY</span>
+          <div class="subtitle-actions">
+            <button id="btnReplaySpeech" class="mini-pill-btn" type="button" title="Đọc lại lời thoại vừa rồi">Đọc lại</button>
+            <button id="btnSkipSpeech" class="mini-pill-btn" type="button" title="Ngắt giọng đọc hiện tại">Ngắt lời</button>
+          </div>
+        </div>
+        <p id="subtitleText" class="subtitle-text"></p>
+      </section>
+
+      <!-- Khung đồ họa quyền trợ giúp tương tác (Gọi điện / Bạn đồng hành / Hai nhà thông thái) -->
+      <section id="lifelineStageOverlay" class="lifeline-stage-overlay hidden">
+        <div class="lifeline-stage-card">
+          <div class="lifeline-stage-header">
+            <div>
+              <span id="lifelineBadge" class="lifeline-badge">TRỢ GIÚP</span>
+              <h2 id="lifelineTitle" class="lifeline-title">Đang kết nối...</h2>
+              <p id="lifelineSub" class="lifeline-sub"></p>
+            </div>
+            <div id="lifelineTimerBox" class="lifeline-timer-box hidden">
+              <svg class="timer-ring" viewBox="0 0 64 64">
+                <circle class="timer-bg" cx="32" cy="32" r="28"/>
+                <circle id="timerProgress" class="timer-fg" cx="32" cy="32" r="28"/>
+              </svg>
+              <span id="timerValue" class="timer-value">30</span>
+            </div>
+          </div>
+
+          <div id="lifelineDialogueBox" class="lifeline-dialogue-box"></div>
+
+          <div id="lifelineControls" class="lifeline-controls">
+            <div id="pafPreClockRow" class="lifeline-row hidden">
+              <button id="btnPafStartClock" class="tv-btn tv-btn-amber" type="button">Bắt đầu đếm ngược 30 giây</button>
+              <button id="btnPafHostRead" class="tv-btn tv-btn-blue" type="button">Nhờ MC đọc nhanh câu hỏi</button>
+            </div>
+            <div id="lifelineChatRow" class="lifeline-input-row">
+              <input id="lifelineInput" type="text" placeholder="Nói hoặc gõ câu hỏi trao đổi ngắn..." autocomplete="off">
+              <button id="btnLifelineSend" class="tv-btn tv-btn-blue" type="button">Gửi</button>
+              <button id="btnLifelineEnd" class="tv-btn tv-btn-ghost" type="button">Kết thúc trợ giúp</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dải công bố tiền thưởng xanh lá ngang dưới màn hình (theo format truyền hình) -->
+      <div id="prizeBanner" class="prize-banner hidden">
+        <div class="connector-line"></div>
+        <div class="prize-banner-box">
+          <span id="prizeBannerLabel" class="prize-banner-label">CHÚC MỪNG VƯỢT QUA CÂU HỎI</span>
+          <strong id="prizeBannerAmount" class="prize-banner-amount">5.000.000 ĐỒNG</strong>
+        </div>
+        <div class="connector-line"></div>
+      </div>
+
+      <!-- Khung Câu hỏi & 4 Đáp án A/B/C/D đa giác vát viền bạc chuẩn 2026 -->
+      <section id="questionLowerThird" class="question-lower-third hidden">
+        <div class="question-meta-chip">
+          <span id="questionNumberChip">CÂU HỎI 1</span>
+          <span class="chip-sep">◆</span>
+          <span id="questionPrizeChip">1.000.000 ĐỒNG</span>
+          <span class="chip-sep">◆</span>
+          <span id="questionTopicChip">Đời sống</span>
+        </div>
+
+        <!-- Hàng khung câu hỏi -->
+        <div class="lozenge-row question-row">
+          <div class="connector-line"></div>
+          <div class="lozenge question-lozenge">
+            <div class="lozenge-inner">
+              <p id="questionText" class="question-text"></p>
+            </div>
+          </div>
+          <div class="connector-line"></div>
+        </div>
+
+        <!-- Hàng đáp án A - B -->
+        <div class="lozenge-row answers-row">
+          <div class="connector-line"></div>
+          <button id="optBtn0" class="lozenge answer-lozenge" data-index="0" type="button">
+            <span class="lozenge-inner answer-inner">
+              <span class="opt-diamond">◆</span>
+              <span class="opt-letter">A:</span>
+              <span id="optText0" class="opt-text"></span>
+            </span>
+          </button>
+          <div class="connector-mid"></div>
+          <button id="optBtn1" class="lozenge answer-lozenge" data-index="1" type="button">
+            <span class="lozenge-inner answer-inner">
+              <span class="opt-diamond">◆</span>
+              <span class="opt-letter">B:</span>
+              <span id="optText1" class="opt-text"></span>
+            </span>
+          </button>
+          <div class="connector-line"></div>
+        </div>
+
+        <!-- Hàng đáp án C - D -->
+        <div class="lozenge-row answers-row">
+          <div class="connector-line"></div>
+          <button id="optBtn2" class="lozenge answer-lozenge" data-index="2" type="button">
+            <span class="lozenge-inner answer-inner">
+              <span class="opt-diamond">◆</span>
+              <span class="opt-letter">C:</span>
+              <span id="optText2" class="opt-text"></span>
+            </span>
+          </button>
+          <div class="connector-mid"></div>
+          <button id="optBtn3" class="lozenge answer-lozenge" data-index="3" type="button">
+            <span class="lozenge-inner answer-inner">
+              <span class="opt-diamond">◆</span>
+              <span class="opt-letter">D:</span>
+              <span id="optText3" class="opt-text"></span>
+            </span>
+          </button>
+          <div class="connector-line"></div>
+        </div>
+      </section>
+
+      <!-- Tấm séc kỷ niệm mốc 5 triệu / 22 triệu / 500 triệu -->
+      <div id="chequeBanner" class="cheque-banner hidden">
+        <div class="cheque-card">
+          <div class="cheque-top">
+            <span>AI LÀ TRIỆU PHÚ · VIỆT NAM 2026</span>
+            <span>TIỀN THƯỞNG MÔ PHỎNG</span>
+          </div>
+          <div class="cheque-payee">Trao tặng: <strong id="chequePayeeName">Người chơi</strong></div>
+          <div id="chequeAmount" class="cheque-amount">22.000.000 ĐỒNG</div>
+          <div id="chequeNote" class="cheque-note">Chúc mừng vượt mốc an toàn</div>
+        </div>
+      </div>
+
+      <!-- Thanh điều khiển gọn nhẹ phía đáy màn hình (Micro / Gõ chữ / Hành động hợp lệ) -->
+      <footer id="controlDock" class="control-dock hidden">
+        <div id="quickActionsBar" class="quick-actions-bar"></div>
+        <div class="comm-bar">
+          <button id="btnAiMic" class="mic-btn mic-btn-ai" type="button" title="Thu âm giọng nói bằng Gemini AI — siêu nhạy tiếng Việt (Phím tắt: Space). Nói xong tự gửi!">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            <span id="aiMicLabel">Thu âm AI</span>
+          </button>
+          <button id="btnMic" class="mic-btn" type="button" title="Bật/tắt chế độ nghe liên tục Web Speech (hiện chữ trực tiếp khi nói)">
+            <span id="micLabel">Nghe liên tục</span>
+          </button>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Bấm Thu âm AI (Space), bật Nghe liên tục, hoặc gõ để nói chuyện với MC..." autocomplete="off">
+            <button id="btnChatSend" class="send-btn" type="submit">Gửi</button>
+          </form>
+        </div>
+      </footer>
+
+      <!-- Màn hình Intro cổ điển 2005–2008 -->
+      <div id="introOverlay" class="intro-overlay hidden">
+        <div class="intro-rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div class="intro-emblem">
+            <span class="intro-kicker">CHƯƠNG TRÌNH TRUYỀN HÌNH</span>
+            <h1 class="intro-title">AI LÀ TRIỆU PHÚ</h1>
+            <span class="intro-year">PHIÊN BẢN 2026 · 500 TRIỆU ĐỒNG</span>
+          </div>
+        </div>
+        <button id="btnSkipIntro" class="skip-intro-btn" type="button">Vào thẳng trường quay &rarr;</button>
+      </div>
+
+      <!-- Màn hình Chuẩn bị / Hồ sơ người chơi tự nguyện (LOBBY) -->
+      <div id="lobbyOverlay" class="lobby-overlay">
+        <div class="lobby-card">
+          <div class="lobby-header">
+            <div class="lobby-emblem-mini">ALTP · 2026</div>
+            <div>
+              <h1>Ai là triệu phú – Việt Nam 2026</h1>
+              <p>Trải nghiệm ghế nóng truyền hình một người chơi duy nhất · Nhạc mở đầu cổ điển 2005–2008 · Luật &amp; Thang tiền 500 triệu năm 2026</p>
+            </div>
+          </div>
+
+          <div id="resumeBanner" class="resume-banner hidden">
+            <span>Phát hiện một cuộc chơi đang dang dở của bạn.</span>
+            <div>
+              <button id="btnResumeSession" class="tv-btn tv-btn-amber" type="button">Tiếp tục ván đang chơi</button>
+              <button id="btnDiscardSession" class="tv-btn tv-btn-ghost" type="button">Bắt đầu ván mới</button>
+            </div>
+          </div>
+
+          <form id="profileForm" class="profile-form">
+            <div class="profile-hint">
+              <strong>Hồ sơ người chơi (hoàn toàn tự nguyện):</strong> Bạn có thể bỏ qua bất kỳ ô nào — MC sẽ dùng những thông tin bạn muốn chia sẻ để trò chuyện tự nhiên trên ghế nóng.
+            </div>
+            <div class="profile-grid">
+              <label>
+                <span>Tên của bạn</span>
+                <input name="name" type="text" placeholder="Ví dụ: Minh Tuấn">
+              </label>
+              <label>
+                <span>Cách MC xưng hô</span>
+                <select name="addressAs">
+                  <option value="">Tự nhiên (bạn)</option>
+                  <option value="em">Em</option>
+                  <option value="bạn">Bạn</option>
+                  <option value="anh">Anh</option>
+                  <option value="chị">Chị</option>
+                </select>
+              </label>
+              <label>
+                <span>Tuổi (tùy chọn)</span>
+                <input name="age" type="text" placeholder="Ví dụ: 24">
+              </label>
+              <label>
+                <span>Quê quán</span>
+                <input name="hometown" type="text" placeholder="Ví dụ: Hà Nội / Nam Định">
+              </label>
+              <label>
+                <span>Nghề nghiệp / Trường học</span>
+                <input name="occupation" type="text" placeholder="Ví dụ: Sinh viên Bách khoa / Kỹ sư phần mềm">
+              </label>
+              <label>
+                <span>Ngành học / Chuyên môn</span>
+                <input name="major" type="text" placeholder="Ví dụ: Khoa học máy tính">
+              </label>
+              <label>
+                <span>Sở thích</span>
+                <input name="hobbies" type="text" placeholder="Ví dụ: Đọc sách lịch sử, bóng đá">
+              </label>
+              <label>
+                <span>Điểm mạnh / Điểm yếu kiến thức</span>
+                <input name="strengths" type="text" placeholder="Ví dụ: Tự tin khoa học, hơi yếu nghệ thuật">
+              </label>
+              <label>
+                <span>Mục tiêu tiền thưởng</span>
+                <input name="prizeGoal" type="text" placeholder="Ví dụ: Vượt mốc câu 10 (22 triệu)">
+              </label>
+              <label>
+                <span>Dự định sử dụng tiền thưởng</span>
+                <input name="prizePlan" type="text" placeholder="Ví dụ: Đưa gia đình đi du lịch">
+              </label>
+              <label>
+                <span>Bạn đồng hành tại trường quay</span>
+                <input name="companionName" type="text" placeholder="Ví dụ: Lan Anh (bạn thân)">
+              </label>
+              <label>
+                <span>Người thân gọi điện trợ giúp</span>
+                <input name="phoneContact1" type="text" placeholder="Ví dụ: Anh Hùng (anh trai)">
+              </label>
+            </div>
+
+            <div class="lobby-footer">
+              <div class="settings-row-inline">
+                <label class="checkbox-inline">
+                  <input id="chkAutoVoice" type="checkbox" checked>
+                  <span>Tự động bật micro nghe liên tục (nói đáp án &amp; "chắc chắn / chốt" trực tiếp)</span>
+                </label>
+                <label class="checkbox-inline">
+                  <input id="chkFastMode" type="checkbox">
+                  <span>Chế độ chơi nhanh</span>
+                </label>
+              </div>
+              <div class="lobby-cta-group">
+                <button id="btnLobbySettings" class="tv-btn tv-btn-ghost" type="button">Cài đặt Gemini &amp; Giọng MC</button>
+                <button id="btnStartShow" class="tv-btn tv-btn-primary" type="submit">BẮT ĐẦU CHƯƠNG TRÌNH</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Màn hình Tổng kết cuối chương trình (SUMMARY) -->
+      <div id="summaryOverlay" class="summary-overlay hidden">
+        <div class="summary-card">
+          <div class="summary-kicker">KẾT THÚC CHƯƠNG TRÌNH · AI LÀ TRIỆU PHÚ 2026</div>
+          <h2 id="summaryHeadline" class="summary-headline">Cảm ơn bạn đã tham gia!</h2>
+          <div class="summary-cheque">
+            <div class="cheque-top">
+              <span>GIẢI THƯỞNG CHÍNH THỨC (TIỀN ẢO MÔ PHỎNG)</span>
+              <span id="summaryOutcomeTag">HOÀN THÀNH</span>
+            </div>
+            <div id="summaryPayee" class="cheque-payee">Người chơi</div>
+            <div id="summaryPrize" class="cheque-amount">0 ĐỒNG</div>
+            <div id="summaryStats" class="summary-stats"></div>
+          </div>
+          <div class="summary-actions">
+            <button id="btnSummaryTranscript" class="tv-btn tv-btn-ghost" type="button">Xem lại toàn bộ hội thoại</button>
+            <button id="btnPlayAgain" class="tv-btn tv-btn-primary" type="button">Chơi ván mới</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ngăn kéo Lịch sử hội thoại (tùy chọn mở, không che sân khấu) -->
+      <aside id="transcriptDrawer" class="side-drawer hidden">
+        <div class="drawer-header">
+          <h3>Nhật ký hội thoại trường quay</h3>
+          <button id="btnCloseTranscript" class="icon-close-btn" type="button">&times;</button>
+        </div>
+        <div id="transcriptList" class="transcript-list"></div>
+      </aside>
+
+      <!-- Modal Cài đặt Âm thanh, Giọng đọc Gemini & Hồ sơ -->
+      <div id="settingsModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="drawer-header">
+            <h3>Cài đặt Trường quay, Âm thanh &amp; Gemini</h3>
+            <button id="btnCloseSettings" class="icon-close-btn" type="button">&times;</button>
+          </div>
+          <div class="modal-body">
+            <section class="settings-section">
+              <h4>Bộ trộn âm thanh (AudioDirector)</h4>
+              <label class="slider-row">
+                <span>Nhạc nền &amp; Hồi hộp</span>
+                <input id="volMusic" type="range" min="0" max="1" step="0.05" value="0.7">
+                <span id="volMusicVal">70%</span>
+              </label>
+              <label class="slider-row">
+                <span>Hiệu ứng &amp; Cue chương trình</span>
+                <input id="volSfx" type="range" min="0" max="1" step="0.05" value="0.85">
+                <span id="volSfxVal">85%</span>
+              </label>
+              <label class="slider-row">
+                <span>Giọng nói MC &amp; Trợ giúp</span>
+                <input id="volVoice" type="range" min="0" max="1" step="0.05" value="1">
+                <span id="volVoiceVal">100%</span>
+              </label>
+              <div class="settings-row-inline">
+                <label class="checkbox-inline">
+                  <input id="chkMuteAll" type="checkbox">
+                  <span>Tắt toàn bộ âm thanh</span>
+                </label>
+                <label class="checkbox-inline">
+                  <input id="chkSettingsFastMode" type="checkbox">
+                  <span>Chế độ chơi nhanh</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="settings-section">
+              <h4>Gemini Hội thoại &amp; Giọng nói TTS</h4>
+              <p id="geminiStatusDetail" class="muted-note">Đang kiểm tra trạng thái backend...</p>
+              <label class="field-stack">
+                <span>Gemini API Key (chỉ lưu ở backend trong bộ nhớ, không lưu vào trình duyệt)</span>
+                <div class="inline-field">
+                  <input id="inputApiKey" type="password" placeholder="Dán GEMINI_API_KEY (tùy chọn nếu đã có trong .env)">
+                  <button id="btnSaveApiKey" class="tv-btn tv-btn-blue" type="button">Áp dụng</button>
+                </div>
+              </label>
+              <label class="field-stack">
+                <span>Giọng MC Gemini TTS</span>
+                <div class="inline-field">
+                  <select id="selectHostVoice">
+                    <option value="Algenib">Algenib — Nam trầm vừa, hơi sạn tự nhiên</option>
+                    <option value="Charon">Charon — Nam trầm ấm, điềm đạm</option>
+                    <option value="Algieba">Algieba — Nam trầm mượt mà</option>
+                    <option value="Orus">Orus — Nam trung trầm, dứt khoát</option>
+                  </select>
+                  <button id="btnTestVoice" class="tv-btn tv-btn-amber" type="button">Nghe thử giọng</button>
+                </div>
+              </label>
+              <label class="checkbox-inline">
+                <input id="chkNoBrowserFallback" type="checkbox" checked>
+                <span>Không đổi sang giọng trình duyệt nếu Gemini TTS tạm hết quota (chỉ hiện phụ đề)</span>
+              </label>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal chọn người thân gọi điện nếu có nhiều liên hệ hoặc muốn đổi tên -->
+      <div id="pafPickerModal" class="modal-backdrop hidden">
+        <div class="modal-card modal-sm">
+          <div class="drawer-header">
+            <h3>Gọi điện thoại cho người thân</h3>
+            <button id="btnClosePafPicker" class="icon-close-btn" type="button">&times;</button>
+          </div>
+          <div class="modal-body">
+            <p class="muted-note">MC sẽ gọi tới người thân bạn chọn. Đồng hồ 30 giây chỉ bắt đầu chạy sau khi đường dây đã kết nối xong.</p>
+            <div id="pafQuickContacts" class="paf-quick-contacts"></div>
+            <label class="field-stack">
+              <span>Tên người muốn gọi</span>
+              <input id="pafTargetName" type="text" placeholder="Ví dụ: Anh Hùng">
+            </label>
+            <label class="field-stack">
+              <span>Mối quan hệ</span>
+              <input id="pafTargetRelation" type="text" placeholder="Ví dụ: Anh trai / Bạn đại học">
+            </label>
+            <div class="modal-actions">
+              <button id="btnConfirmStartPaf" class="tv-btn tv-btn-primary" type="button">Kết nối đường dây</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thông báo Toast nội bộ theo phong cách trường quay (thay cho alert trình duyệt) -->
+      <div id="broadcastToast" class="broadcast-toast hidden" role="alert" aria-live="assertive"></div>
+
+      <!-- Modal cập nhật nhanh hồ sơ giữa chương trình -->
+      <div id="editProfileModal" class="modal-backdrop hidden">
+        <div class="modal-card modal-sm">
+          <div class="drawer-header">
+            <h3>Cập nhật thông tin hồ sơ</h3>
+            <button id="btnCloseEditProfile" class="icon-close-btn" type="button">&times;</button>
+          </div>
+          <div class="modal-body">
+            <label class="field-stack">
+              <span>Tên</span>
+              <input id="editProfName" type="text">
+            </label>
+            <label class="field-stack">
+              <span>Cách MC xưng hô</span>
+              <select id="editProfAddressAs">
+                <option value="">Tự nhiên (bạn)</option>
+                <option value="em">Em</option>
+                <option value="bạn">Bạn</option>
+                <option value="anh">Anh</option>
+                <option value="chị">Chị</option>
+              </select>
+            </label>
+            <label class="field-stack">
+              <span>Nghề nghiệp / Trường học</span>
+              <input id="editProfOcc" type="text">
+            </label>
+            <label class="field-stack">
+              <span>Ngành học / Chuyên môn</span>
+              <input id="editProfMajor" type="text">
+            </label>
+            <label class="field-stack">
+              <span>Mục tiêu tiền thưởng</span>
+              <input id="editProfGoal" type="text">
+            </label>
+            <div class="modal-actions">
+              <button id="btnSaveProfileEdit" class="tv-btn tv-btn-primary" type="button">Lưu thay đổi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
